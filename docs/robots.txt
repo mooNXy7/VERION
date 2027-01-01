@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://verion-013.pages.dev/sitemap.xml
+Disallow: /admin.html
+Sitemap: https://verion-assistencia-oficial.pages.dev/sitemap.xml

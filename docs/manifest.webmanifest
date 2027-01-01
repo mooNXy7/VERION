@@ -1,7 +1,7 @@
 {
   "name": "VERION · Assistência Técnica",
   "short_name": "VERION",
-  "description": "Assistência técnica de celulares: desbloqueio e FRP, tela, bateria, placa e software.",
+  "description": "Remoção de FRP para celulares Motorola com ferramenta própria e testes reais em dispositivos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050b18",

@@ -1,54 +1,60 @@
-# VERION — site institucional (V1)
+# VERION — site + chat (V2)
 
-Site estático da assistência técnica **VERION**. Sem frameworks, sem build: HTML + CSS + JS puro, responsivo (celular, tablet, desktop) e com identidade azul-marinho.
+Site estático da **VERION** (remoção de FRP para celulares Motorola) com **chat em tempo real** próprio, rodando em Cloudflare Pages + Cloudflare Workers (Durable Objects).
+
+- Site: https://verion-assistencia-oficial.pages.dev/
+- Espelho (GitHub Pages): https://moonxy7.github.io/VERION/
+- Repositório: https://github.com/mooNXy7/VERION
 
 ## Estrutura
 
 ```
 VERION/
-├── docs/                  # site publicado (Cloudflare Pages / GitHub Pages)
-│   ├── index.html         # página única: hero, serviços, processo, diferenciais, depoimentos, FAQ, contato
-│   ├── style.css          # tema azul-marinho, animações e responsividade
-│   ├── site.js            # CONFIG de contato + menu mobile, reveal, contadores, FAQ
-│   ├── 404.html
-│   ├── manifest.webmanifest
-│   ├── _headers           # CSP e cache (Cloudflare Pages)
-│   ├── robots.txt · sitemap.xml
-│   └── assets/            # ícones, logo, imagem OpenGraph
-└── README.md
+├── docs/                    # site publicado (Cloudflare Pages)
+│   ├── index.html           # landing FRP-only: hero, serviço, processo, diferenciais, avaliações, FAQ, CTA
+│   ├── style.css            # tema azul-marinho + responsividade + widget de chat
+│   ├── site.js              # CONFIG (horário/endereço/URL do chat), menu, reveal, contadores, FAQ
+│   ├── chat.js              # widget de chat do visitante (WebSocket)
+│   ├── admin.html · admin.js# painel de atendimento (não linkado no site; noindex)
+│   ├── _headers             # CSP (inclui wss do Worker) e cache
+│   ├── 404.html · manifest.webmanifest · robots.txt · sitemap.xml
+│   └── assets/              # ícones, logo, OpenGraph
+└── worker/                  # Cloudflare Worker do chat
+    ├── wrangler.toml        # Durable Object ChatRoom (SQLite, plano free)
+    └── src/index.js         # protocolo WebSocket + persistência das conversas
 ```
 
-## Personalizar contato
+## Como o chat funciona
 
-Tudo fica em `docs/site.js`, no bloco `CONFIG`:
+1. O visitante abre o widget no canto inferior direito, informa o nome e conversa.
+2. Cada conversa tem um id salvo no navegador (`localStorage`); o histórico fica no Durable Object (`conv:<id>`), então sobrevive a recarregamentos e reconexões.
+3. O atendente abre **https://verion-assistencia-oficial.pages.dev/admin.html**, digita a chave de acesso e vê a lista de conversas + mensagens ao vivo, podendo responder pelo painel. O visitante recebe na hora.
+4. A chave admin é um segredo do Worker (`ADMIN_TOKEN`), guardada localmente em `~/.config/verion_chat_admin` — não fica no repositório.
 
-```js
-whatsapp: "5500000000000",           // 55 + DDD + número, só dígitos
-whatsappMessage: "Olá! Vim pelo site...",
-email: "contato@verion.com.br",
-hours: "Seg a Sex, 9h–18h · Sáb, 9h–13h",
-address: "Atendimento presencial e por envio",
-```
+Worker: `https://verion-chat.monteirodelima077.workers.dev` (WebSocket em `/api/ws`).
 
-Depois de editar, publique de novo. Nenhum outro arquivo precisa mudar.
-
-## Rodar localmente
+### Publicar mudanças
 
 ```bash
-cd docs
-python3 -m http.server 8080
-# http://localhost:8080
+# Worker (só quando mexer em worker/)
+cd worker
+wrangler deploy
+
+# Site (Cloudflare Pages)
+cd ..
+wrangler pages deploy docs --project-name verion-assistencia-oficial --branch main
 ```
 
-## Publicação
+Variáveis necessárias: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` (arquivos em `~/.config/`).
 
-- **GitHub**: `mooNXy7/VERION` (branch `main`, site na pasta `docs/`).
-- **Cloudflare Pages**: projeto `verion`, output directory `docs`, build command vazio.
-- **GitHub Pages**: Settings → Pages → branch `main`, pasta `/docs`.
+## Personalizar textos
 
-## Checklist antes de divulgar
+- Horário e endereço: bloco `CONFIG` em `docs/site.js`.
+- Endereço do WebSocket: `chatWs` no mesmo `CONFIG` (e `WS_URL` em `docs/admin.js` e `docs/chat.js`).
+- Preços/prazos: não há valores fixos no site; tudo é combinado pelo chat.
 
-- [ ] Trocar `whatsapp` e `email` em `docs/site.js`
-- [ ] Ajustar `hours` e `address`
-- [ ] Opcional: adicionar Instagram em `CONFIG.instagram` e no rodapé
-- [ ] Trocar `og:url`/`canonical` e `sitemap.xml` se usar domínio próprio
+## Checklist
+
+- [ ] Ajustar `hours` e `address` em `docs/site.js` se mudar o atendimento
+- [ ] Conferir a chave admin antes de divulgar o painel
+- [ ] Trocar `canonical`/`og:url` e `sitemap.xml` se usar domínio próprio

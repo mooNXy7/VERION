@@ -1,14 +1,10 @@
-/* VERION — site V1
-   Edite apenas o CONFIG abaixo para trocar contato, horário e endereço. */
+/* VERION — site V2
+   Edite apenas o CONFIG abaixo para trocar horário, endereço ou o endereço do chat. */
 
 const CONFIG = {
-  // Número no formato internacional, só dígitos: 55 + DDD + número (ex.: "5592900000000")
-  whatsapp: "5500000000000",
-  whatsappMessage: "Olá! Vim pelo site da VERION e gostaria de um orçamento.",
-  email: "contato@verion.com.br",
+  chatWs: "wss://verion-chat.monteirodelima077.workers.dev/api/ws",
   hours: "Seg a Sex, 9h–18h · Sáb, 9h–13h",
   address: "Atendimento presencial e por envio",
-  instagram: "", // ex.: "https://instagram.com/seu_perfil" (opcional)
 };
 
 (function () {
@@ -17,21 +13,9 @@ const CONFIG = {
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  // ---------- contato dinâmico ----------
-  const waHref = "https://wa.me/" + CONFIG.whatsapp +
-    (CONFIG.whatsappMessage ? "?text=" + encodeURIComponent(CONFIG.whatsappMessage) : "");
+  // expõe para o chat.js
+  window.VERION_CONFIG = CONFIG;
 
-  $$("[data-whatsapp]").forEach((el) => {
-    el.setAttribute("href", waHref);
-    el.setAttribute("target", "_blank");
-    el.setAttribute("rel", "noopener");
-  });
-  $$("[data-email]").forEach((el) => {
-    el.setAttribute("href", "mailto:" + CONFIG.email);
-    if (el.textContent.trim().toLowerCase() === "prefiro e-mail") {
-      el.textContent = "Prefiro e-mail";
-    }
-  });
   $$("[data-hours]").forEach((el) => { el.textContent = CONFIG.hours; });
   $$("[data-address]").forEach((el) => { el.textContent = CONFIG.address; });
 
@@ -64,7 +48,7 @@ const CONFIG = {
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
     });
-    $$("a", nav).forEach((a) => a.addEventListener("click", close));
+    $$("a, button", nav).forEach((el) => el.addEventListener("click", close));
     document.addEventListener("click", (e) => {
       if (!nav.contains(e.target) && !toggle.contains(e.target)) close();
     });
@@ -74,7 +58,7 @@ const CONFIG = {
   }
 
   // ---------- reveal ao rolar ----------
-  const reveals = $$(".reveal");
+  const reveals = $$(".reveal:not(.visible)");
   if ("IntersectionObserver" in window && reveals.length) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
