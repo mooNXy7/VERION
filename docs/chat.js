@@ -6,6 +6,8 @@
 
   const cfg = window.VERION_CONFIG || {};
   const WS_URL = cfg.chatWs || "wss://verion-chat.monteirodelima077.workers.dev/api/ws";
+  const I18N = window.VERION_I18N;
+  const t = (key) => (I18N ? I18N.t(key) : key);
 
   const fab = document.getElementById("chatFab");
   const panel = document.getElementById("chatPanel");
@@ -39,12 +41,20 @@
   let unread = 0;
   let started = false;
   let manualClose = false;
+  let statusState = "connecting";
 
-  function setStatus(state, label) {
+  function statusLabel(state) {
+    if (state === "online") return t("chat.statusOnline");
+    if (state === "offline") return t("chat.statusOffline");
+    return t("chat.statusConnecting");
+  }
+
+  function setStatus(state) {
+    statusState = state;
     statusEl.innerHTML = "";
     const dot = document.createElement("i");
     statusEl.appendChild(dot);
-    statusEl.appendChild(document.createTextNode(label));
+    statusEl.appendChild(document.createTextNode(statusLabel(state)));
     statusEl.classList.toggle("online", state === "online");
   }
 
@@ -54,7 +64,8 @@
 
   function timeLabel(ts) {
     const d = new Date(ts || Date.now());
-    return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const locale = I18N && I18N.lang === "en" ? "en-US" : I18N && I18N.lang === "es" ? "es-ES" : "pt-BR";
+    return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
 
   function addBubble(from, text, ts) {
@@ -73,32 +84,41 @@
     if (!messagesEl.querySelector(".chat-welcome")) {
       const w = document.createElement("div");
       w.className = "chat-welcome";
-      w.textContent = "Atendimento da VERION em tempo real. Conte o modelo do seu Motorola e o que está acontecendo com o aparelho.";
+      w.setAttribute("data-chat-i18n", "chat.welcome");
+      w.textContent = t("chat.welcome");
       messagesEl.appendChild(w);
     }
   }
 
   function showNameForm() {
     welcomeText();
+    if (messagesEl.querySelector(".chat-name-form")) {
+      const existing = messagesEl.querySelector(".chat-name-form input");
+      if (existing) existing.focus();
+      return;
+    }
     const box = document.createElement("form");
-    box.className = "chat-welcome";
-    box.innerHTML = "<div>Para começar, como podemos te chamar?</div>";
+    box.className = "chat-welcome chat-name-form";
+    const q = document.createElement("div");
+    q.textContent = t("chat.nameTitle");
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:6px;margin-top:8px";
     const nameInput = document.createElement("input");
     nameInput.type = "text";
-    nameInput.placeholder = "Seu nome";
+    nameInput.placeholder = t("chat.namePh");
     nameInput.maxLength = 40;
-    nameInput.setAttribute("aria-label", "Seu nome");
+    nameInput.setAttribute("aria-label", t("chat.namePh"));
     nameInput.style.cssText = "flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid rgba(108,164,255,.3);background:rgba(12,26,53,.9);color:#eaf2ff;font:inherit;font-size:13px";
     const ok = document.createElement("button");
     ok.type = "submit";
-    ok.textContent = "Entrar";
+    ok.textContent = t("chat.enter");
     ok.style.cssText = "padding:9px 12px;border-radius:10px;border:0;background:#2f7cff;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer";
     row.appendChild(nameInput);
     row.appendChild(ok);
+    box.appendChild(q);
     box.appendChild(row);
     messagesEl.appendChild(box);
+    box.setAttribute("data-chat-i18n", "form");
     scrollBottom();
     box.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -113,7 +133,7 @@
 
   function connect() {
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-    setStatus("connecting", "Conectando…");
+    setStatus("connecting");
     try {
       ws = new WebSocket(WS_URL);
     } catch (_) {
@@ -129,7 +149,7 @@
       try { data = JSON.parse(ev.data); } catch (_) { return; }
       if (data.t === "history") {
         connected = true;
-        setStatus("online", "Online");
+        setStatus("online");
         messagesEl.innerHTML = "";
         welcomeText();
         const seen = Number(localStorage.getItem(KEY_SEEN) || 0);
@@ -143,12 +163,12 @@
         if (data.from === "admin" && !isOpen()) setUnread(unread + 1);
         if (isOpen()) markSeen();
       } else if (data.t === "error") {
-        setStatus("offline", "Reconectando…");
+        setStatus("offline");
       }
     };
     ws.onclose = () => {
       connected = false;
-      setStatus("offline", "Offline — tentando de novo");
+      setStatus("offline");
       if (!manualClose) scheduleReconnect();
     };
     ws.onerror = () => {
@@ -208,6 +228,26 @@
     panel.hidden = true;
     fab.setAttribute("aria-expanded", "false");
     markSeen();
+  }
+
+  if (I18N) {
+    I18N.onChange(() => {
+      setStatus(statusState);
+      const welcome = messagesEl.querySelector('[data-chat-i18n="chat.welcome"]');
+      if (welcome) welcome.textContent = t("chat.welcome");
+      const formBox = messagesEl.querySelector(".chat-name-form");
+      if (formBox) {
+        const q = formBox.querySelector("div");
+        const inp = formBox.querySelector("input");
+        const okBtn = formBox.querySelector("button");
+        if (q) q.textContent = t("chat.nameTitle");
+        if (inp) {
+          inp.placeholder = t("chat.namePh");
+          inp.setAttribute("aria-label", t("chat.namePh"));
+        }
+        if (okBtn) okBtn.textContent = t("chat.enter");
+      }
+    });
   }
 
   fab.addEventListener("click", () => { isOpen() ? closeChat() : openChat(); });

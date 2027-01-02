@@ -1,7 +1,7 @@
 {
-  "name": "VERION · Assistência Técnica",
+  "name": "VERION · App de remoção de FRP",
   "short_name": "VERION",
-  "description": "Remoção de FRP para celulares Motorola com ferramenta própria e testes reais em dispositivos.",
+  "description": "Alugue o app VERION e desbloqueie um celular Motorola usando outro celular e um cabo OTG.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050b18",

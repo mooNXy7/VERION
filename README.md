@@ -1,4 +1,4 @@
-# VERION — site + chat + aluguel do app (V3)
+# VERION — site + chat + aluguel do app (V4)
 
 Aluguel do aplicativo **VERION** de remoção de FRP para celulares Motorola: o cliente baixa o app no celular auxiliar, aluga uma licença por Pix e desbloqueia o aparelho bloqueado usando **outro celular + cabo OTG**.
 
@@ -12,10 +12,11 @@ Aluguel do aplicativo **VERION** de remoção de FRP para celulares Motorola: o 
 ```
 VERION/
 ├── docs/                      # site publicado (Cloudflare Pages)
-│   ├── index.html             # landing V3: hero OTG, o app, passo a passo, planos, avaliações, FAQ, checkout
-│   ├── style.css              # tema azul-marinho, planos, modal Pix, chat, responsivo
-│   ├── site.js                # CONFIG (apiBase/chatWs), menu, reveal, contadores, checkout Pix
-│   ├── chat.js                # widget de chat do visitante (WebSocket)
+│   ├── index.html             # landing V4: header liquid-glass, hero 3D, o app, passo a passo, planos, avaliações, FAQ, termos, checkout
+│   ├── style.css              # tema azul-marinho, header flutuante, modais, 3D/reveal, planos, chat, responsivo
+│   ├── i18n.js                # textos do site em pt-BR / en / es + detecção e troca de idioma
+│   ├── site.js                # CONFIG (apiBase/chatWs), bolha do menu, ações 3D, boas-vindas, termos, settings, checkout Pix
+│   ├── chat.js                # widget de chat do visitante (WebSocket) com textos traduzidos
 │   ├── admin.html             # painel: conversas + pedidos/licenças (noindex)
 │   ├── admin.js · admin-orders.js
 │   ├── _headers               # CSP (Worker https + wss) e cache
@@ -41,6 +42,7 @@ VERION/
    - Sem licença válida o app não abre a tela de operação; com licença expirada volta para a ativação.
    - **Heartbeat**: com o app aberto, a cada 30 s ele consulta `/api/license`; se a licença for revogada ou expirada no servidor, corta a operação na hora, apaga os assets decifrados e volta para a ativação. Sem internet, segue pelo token assinado até o `exp`.
    - **Início manual (v3.2)**: o app não dispara mais a remoção ao abrir, ao conectar USB ou após erro; só começa com o botão “Iniciar remoção de FRP”. O botão “Salvar log” foi removido (o log continua visível na tela e o motor Python é o mesmo).
+   - **Interface escura (v3.3)**: tela de ativação e tela de operação em preto/azul-escuro com fundo próprio, marca 3D, cartões e botões desenhados no app. Header com logo, nome e menu de três traços que abre as **Configurações**: idioma (português, inglês, espanhol), termos de uso completos, modo de licença em uso (24h / 7 dias / 30 dias), data de ativação, vencimento e cronômetro em tempo real do restante da licença.
 
 ### Rotas do Worker
 
@@ -59,6 +61,15 @@ VERION/
 | `/api/admin/licenses` | POST | gera licença manual (device + days) |
 | `/api/admin/licenses/expire` | POST | revoga a licença de um aparelho (cancela assinatura) |
 | `/api/admin/license?device=...` | GET | token de licença de um aparelho |
+
+## Site V4 — melhorias visuais
+
+- **Header flutuante liquid-glass** em pílula, com bolha deslizante que acompanha o item ativo/hover, botão de configurações e menu mobile.
+- **Ícone próprio** (tile azul-marinho com o V em gradiente), favicon SVG, ícones PWA/Apple e imagem OpenGraph 1200×630.
+- **3D e animações progressivas**: celular do hero com inclinação por paralaxe, órbitas animadas e três estados clicáveis (Ativação → Conexão OTG → Remoção); cartões com tilt 3D; reveals com variações (fade, lateral e escala); barra de progresso de leitura.
+- **Conteúdo enxuto**, textos mais diretos e seleção de texto sem o azul padrão.
+- **Termos e responsabilidade**: seção própria + modal completo, pop-up de boas-vindas na primeira visita (com escolha de idioma e link dos termos) e aceite salvo em `localStorage` (`verion_terms_ok_v1`).
+- **Idiomas**: português (pt-BR), inglês e espanhol — detecção automática pelo navegador, troca pelo painel de configurações ou pelo pop-up, persistência em `localStorage` (`verion_lang`) e atualização instantânea de todo o site, do checkout e do chat.
 
 ## Painel administrativo (`/admin.html`)
 
@@ -111,13 +122,6 @@ Fontes em `/tmp/opencode/frp/apk` (build: `bash build.sh` → `FRP-MotoG05.apk`,
 - `src/com/mtkfrp/app/LicenseManager.java`: código do aparelho, verificação ECDSA, assinatura do APK, busca da licença.
 - `prep_assets.py`: cifra preloader e DA com a chave de `~/.config/verion_asset_key`.
 - `MainActivity.java`: tela de ativação, polling de licença, entrada no app só com licença válida.
-
-## Painel administrativo
-
-`https://verion-assistencia-oficial.pages.dev/admin.html` — chave `ADMIN_TOKEN` (`~/.config/verion_chat_admin`).
-
-- **Conversas**: chat ao vivo com os visitantes.
-- **Pedidos**: pedidos pendentes e pagos, confirmar Pix manual, excluir pedido e gerar licença manual.
 
 ## Checklist
 

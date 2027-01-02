@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VERION · App de remoção de FRP para Motorola</title>
-  <meta name="description" content="Alugue o app VERION e desbloqueie um celular Motorola usando outro celular e um cabo OTG. Ferramenta própria testada em aparelhos reais, licença liberada após a confirmação do Pix.">
+  <meta name="description" content="Alugue o app VERION e desbloqueie um celular Motorola usando outro celular e um cabo OTG. Licença liberada após a confirmação do Pix.">
   <meta name="theme-color" content="#050b18">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -25,42 +25,73 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <a class="skip-link" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
 
   <div class="page-glow" aria-hidden="true">
     <span class="orb orb-a"></span>
     <span class="orb orb-b"></span>
     <span class="grid"></span>
   </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header" id="topo">
-    <div class="container nav-wrap">
-      <a class="brand" href="#topo" aria-label="VERION — início">
-        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-          <rect width="48" height="48" rx="14" fill="url(#bm)"/>
-          <path d="M15 15l9 19 9-19" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="36.5" cy="12.5" r="2.6" fill="#7cc0ff"/>
+    <div class="nav-shell">
+      <a class="brand" href="#topo" aria-label="VERION — início" data-i18n-aria="brand.aria">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
-            <linearGradient id="bm" x1="0" y1="0" x2="48" y2="48">
-              <stop stop-color="#2f7cff"/><stop offset="1" stop-color="#0f47c7"/>
+            <linearGradient id="bt" x1="0" y1="0" x2="64" y2="64">
+              <stop stop-color="#12305f"/><stop offset="1" stop-color="#030815"/>
+            </linearGradient>
+            <linearGradient id="bv" x1="18" y1="19" x2="46" y2="47">
+              <stop stop-color="#a8dcff"/><stop offset="0.58" stop-color="#2f7cff"/><stop offset="1" stop-color="#4d94ff"/>
             </linearGradient>
           </defs>
+          <rect width="64" height="64" rx="17" fill="url(#bt)"/>
+          <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="15.9" fill="none" stroke="#96c4ff" stroke-opacity="0.38" stroke-width="1.4"/>
+          <path d="M18.3 19.5 32 45.8 45.7 19.5" fill="none" stroke="url(#bv)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="47" cy="14.4" r="2.8" fill="#c8eaff"/>
         </svg>
         <span class="brand-name">VERION</span>
       </a>
 
       <nav class="nav" id="nav" aria-label="Navegação principal">
-        <a href="#app">O app</a>
-        <a href="#processo">Como funciona</a>
-        <a href="#planos">Planos</a>
-        <a href="#resenhas">Avaliações</a>
-        <a href="#faq">Dúvidas</a>
-        <button type="button" class="nav-cta" data-chat-open>Falar no chat</button>
+        <span class="nav-blob" id="navBlob" aria-hidden="true"></span>
+        <a href="#app" data-i18n="nav.app">O app</a>
+        <a href="#processo" data-i18n="nav.how">Como funciona</a>
+        <a href="#planos" data-i18n="nav.plans">Planos</a>
+        <a href="#resenhas" data-i18n="nav.reviews">Avaliações</a>
+        <a href="#faq" data-i18n="nav.faq">Dúvidas</a>
+        <button type="button" class="nav-cta" data-chat-open data-i18n="nav.chat">Falar no chat</button>
       </nav>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="header-tools">
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Configurações" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel" data-i18n-aria="nav.settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M19.2 13.6a1.2 1.2 0 0 0 .24 1.32l.04.04a1.45 1.45 0 1 1-2.05 2.05l-.04-.04a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.73 1.1v.12a1.45 1.45 0 1 1-2.9 0v-.06a1.2 1.2 0 0 0-.78-1.1 1.2 1.2 0 0 0-1.32.24l-.04.04a1.45 1.45 0 1 1-2.05-2.05l.04-.04a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.73h-.12a1.45 1.45 0 1 1 0-2.9h.06a1.2 1.2 0 0 0 1.1-.78 1.2 1.2 0 0 0-.24-1.32l-.04-.04a1.45 1.45 0 1 1 2.05-2.05l.04.04a1.2 1.2 0 0 0 1.32.24h.06a1.2 1.2 0 0 0 .73-1.1v-.12a1.45 1.45 0 1 1 2.9 0v.06a1.2 1.2 0 0 0 .73 1.1 1.2 1.2 0 0 0 1.32-.24l.04-.04a1.45 1.45 0 1 1 2.05 2.05l-.04.04a1.2 1.2 0 0 0-.24 1.32v.06a1.2 1.2 0 0 0 1.1.73h.12a1.45 1.45 0 1 1 0 2.9h-.06a1.2 1.2 0 0 0-1.1.73z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav" data-i18n-aria="nav.menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Configurações" data-i18n-aria="set.title" hidden>
+        <div class="settings-head">
+          <strong data-i18n="set.title">Configurações</strong>
+          <button type="button" class="mini-close" id="settingsClose" aria-label="Fechar" data-i18n-aria="set.close">✕</button>
+        </div>
+        <p class="settings-label" data-i18n="set.lang">Idioma</p>
+        <div class="lang-list">
+          <button type="button" class="lang-opt" data-lang="pt">Português</button>
+          <button type="button" class="lang-opt" data-lang="en">English</button>
+          <button type="button" class="lang-opt" data-lang="es">Español</button>
+        </div>
+        <button type="button" class="settings-link" data-open-terms>
+          <span data-i18n="set.terms">Termos de uso</span>
+          <small data-i18n="set.termsHint">Regras de uso e responsabilidade</small>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -69,60 +100,76 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy reveal visible">
-          <span class="pill"><span class="pulse"></span> App próprio · desbloqueio com outro celular + cabo OTG</span>
-          <h1>Desbloqueie um celular <span class="grad">usando outro celular e um cabo OTG.</span></h1>
-          <p class="lead">Alugue o app VERION, instale no seu celular, conecte o aparelho bloqueado pelo cabo OTG e remova o FRP. Ferramenta criada por nós e testada em aparelhos reais — a licença é liberada assim que o Pix é confirmado.</p>
+          <span class="pill"><span class="pulse"></span> <span data-i18n="hero.pill">App próprio · desbloqueio com outro celular + cabo OTG</span></span>
+          <h1 data-i18n-html="hero.h1">Desbloqueie um celular <span class="grad">usando outro celular e um cabo OTG.</span></h1>
+          <p class="lead" data-i18n="hero.lead">Alugue o app, instale no celular auxiliar e remova o FRP do Motorola bloqueado. A licença é liberada após a confirmação do Pix.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#planos">
-              Ver planos e baixar o app
+              <span data-i18n="hero.cta1">Ver planos e baixar o app</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn btn-ghost" href="#processo">Como funciona</a>
+            <a class="btn btn-ghost" href="#processo" data-i18n="hero.cta2">Como funciona</a>
           </div>
           <dl class="hero-stats">
-            <div><dt data-count="4200" data-suffix="+">0</dt><dd>aparelhos liberados</dd></div>
-            <div><dt data-count="100" data-suffix="%">0</dt><dd>ferramenta própria</dd></div>
-            <div><dt class="stat-text">Pix</dt><dd>liberação após confirmação</dd></div>
+            <div><dt data-count="4200" data-suffix="+">0</dt><dd data-i18n="hero.stat1">aparelhos liberados</dd></div>
+            <div><dt data-count="100" data-suffix="%">0</dt><dd data-i18n="hero.stat2">ferramenta própria</dd></div>
+            <div><dt class="stat-text">Pix</dt><dd data-i18n="hero.stat3">liberação após confirmação</dd></div>
           </dl>
         </div>
 
-        <div class="hero-visual reveal visible" aria-hidden="true">
-          <div class="phone">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="screen-top">
-                <span class="screen-tag">verion · frp</span>
-                <span class="screen-dot"></span>
+        <div class="hero-visual reveal-right visible">
+          <div class="stage" id="phoneStage">
+            <span class="orbit orbit-a" aria-hidden="true"></span>
+            <span class="orbit orbit-b" aria-hidden="true"></span>
+            <div class="phone" id="phoneDemo" data-mode="0" aria-hidden="true">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <div class="screen-top">
+                  <span class="screen-tag" data-i18n="phone.tag">verion · frp</span>
+                  <span class="screen-dot"></span>
+                </div>
+                <div class="screen-state state-a">
+                  <div class="screen-icon">
+                    <svg viewBox="0 0 64 64">
+                      <path d="M18.3 19.5 32 45.8 45.7 19.5" fill="none" stroke="#7cc0ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="47" cy="14.4" r="2.6" fill="#c8eaff"/>
+                    </svg>
+                  </div>
+                  <p class="screen-title" data-i18n="state.1">Licença ativa</p>
+                  <p class="screen-sub" data-i18n="state.1s">Código do aparelho validado</p>
+                </div>
+                <div class="screen-state state-b">
+                  <div class="screen-icon">
+                    <svg viewBox="0 0 64 64">
+                      <rect x="20" y="16" width="24" height="34" rx="6" fill="none" stroke="#7cc0ff" stroke-width="3.4"/>
+                      <path d="M27 27h10M27 34h10M27 41h6" stroke="#4d9bff" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <p class="screen-title" data-i18n="state.2">Lendo aparelho</p>
+                  <p class="screen-sub" data-i18n="state.2s">Preloader e DA carregados</p>
+                </div>
+                <div class="screen-state state-c">
+                  <div class="screen-icon">
+                    <svg viewBox="0 0 64 64">
+                      <circle cx="32" cy="32" r="17" fill="none" stroke="#4fd3a4" stroke-width="3.4"/>
+                      <path d="M24.5 32.5l5.4 5.4 10-11" fill="none" stroke="#7ef0c8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <p class="screen-title" data-i18n="state.3">FRP removido</p>
+                  <p class="screen-sub" data-i18n="state.3s">Partição FRP apagada</p>
+                </div>
+                <div class="screen-progress"><span></span></div>
+                <div class="scanline"></div>
               </div>
-              <div class="screen-icon">
-                <svg viewBox="0 0 64 64">
-                  <rect x="12" y="29" width="40" height="25" rx="8" fill="none" stroke="url(#sg)" stroke-width="4"/>
-                  <path d="M22 29v-8a10 10 0 0 1 19-4" fill="none" stroke="url(#sg)" stroke-width="4" stroke-linecap="round"/>
-                  <path d="M31 38l4 4 8-8" fill="none" stroke="#4d9bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <defs>
-                    <linearGradient id="sg" x1="0" y1="0" x2="64" y2="64">
-                      <stop stop-color="#7cc0ff"/><stop offset="1" stop-color="#2f7cff"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-              <p class="screen-title">FRP removido</p>
-              <div class="screen-bars">
-                <span style="--w:92%"></span>
-                <span style="--w:76%"></span>
-                <span style="--w:84%"></span>
-              </div>
-              <div class="scanline"></div>
             </div>
+            <div class="float-chip chip-a"><span class="chip-ico">✓</span> <span data-i18n="chip.1">Outro celular + OTG</span></div>
+            <div class="float-chip chip-b"><span class="chip-ico">★</span> <span data-i18n="chip.2">Ferramenta própria</span></div>
+            <div class="float-chip chip-c"><span class="chip-ico">◎</span> <span data-i18n="chip.3">Licença após confirmação</span></div>
           </div>
-          <div class="float-chip chip-a">
-            <span class="chip-ico">✓</span> Outro celular + OTG
-          </div>
-          <div class="float-chip chip-b">
-            <span class="chip-ico">★</span> Ferramenta própria
-          </div>
-          <div class="float-chip chip-c">
-            <span class="chip-ico">◎</span> Licença após confirmação
+          <div class="modes" id="phoneModes" role="group" aria-label="Estados do app">
+            <button type="button" class="mode active" data-mode="0"><i></i><span data-i18n="mode.1">Ativação</span><b class="mode-progress"></b></button>
+            <button type="button" class="mode" data-mode="1"><i></i><span data-i18n="mode.2">Conexão OTG</span><b class="mode-progress"></b></button>
+            <button type="button" class="mode" data-mode="2"><i></i><span data-i18n="mode.3">Remoção</span><b class="mode-progress"></b></button>
           </div>
         </div>
       </div>
@@ -131,8 +178,8 @@
     <!-- MARQUEE -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>cabo OTG</span><i></i><span>remoção de FRP</span><i></i><span>Motorola</span><i></i><span>app próprio</span><i></i><span>licença via Pix</span><i></i><span>teste real em aparelho</span><i></i>
-        <span>cabo OTG</span><i></i><span>remoção de FRP</span><i></i><span>Motorola</span><i></i><span>app próprio</span><i></i><span>licença via Pix</span><i></i><span>teste real em aparelho</span><i></i>
+        <span data-i18n="marq.1">cabo OTG</span><i></i><span data-i18n="marq.2">remoção de FRP</span><i></i><span data-i18n="marq.3">Motorola</span><i></i><span data-i18n="marq.4">app próprio</span><i></i><span data-i18n="marq.5">licença via Pix</span><i></i><span data-i18n="marq.6">teste real em aparelho</span><i></i>
+        <span data-i18n="marq.1">cabo OTG</span><i></i><span data-i18n="marq.2">remoção de FRP</span><i></i><span data-i18n="marq.3">Motorola</span><i></i><span data-i18n="marq.4">app próprio</span><i></i><span data-i18n="marq.5">licença via Pix</span><i></i><span data-i18n="marq.6">teste real em aparelho</span><i></i>
       </div>
     </div>
 
@@ -140,58 +187,58 @@
     <section class="section" id="app">
       <div class="container">
         <div class="section-head reveal">
-          <span class="kicker">O aplicativo</span>
-          <h2>O desbloqueio acontece entre dois celulares</h2>
-          <p>Um celular roda o app VERION, o outro é o aparelho bloqueado. O cabo OTG liga os dois e a ferramenta faz o resto.</p>
+          <span class="kicker" data-i18n="app.kicker">O aplicativo</span>
+          <h2 data-i18n="app.h2">O desbloqueio acontece entre dois celulares</h2>
+          <p data-i18n="app.p">Um celular roda o app VERION, o outro é o aparelho bloqueado. O cabo OTG liga os dois.</p>
         </div>
 
-        <div class="frp-panel reveal">
+        <div class="frp-panel reveal-scale">
           <div class="frp-copy">
-            <span class="frp-badge">App oficial VERION · v3.2</span>
-            <h3>Você mesmo faz o desbloqueio, com o nosso app.</h3>
-            <p>O serviço é o aluguel do aplicativo: você instala no seu celular, ativa a licença e conecta o Motorola bloqueado pelo cabo OTG. A ferramenta foi desenvolvida por nós e validada em dispositivos reais.</p>
+            <span class="frp-badge" data-i18n="app.badge">App oficial VERION · v3.3</span>
+            <h3 data-i18n="app.h3">Você mesmo faz o desbloqueio.</h3>
+            <p data-i18n="app.copy">Alugue o app, instale no celular auxiliar, ative a licença e conecte o Motorola bloqueado pelo cabo OTG. A ferramenta foi desenvolvida por nós e validada em aparelhos reais.</p>
             <div class="frp-points">
-              <div><span>01</span><p>Celular auxiliar: onde o app VERION fica instalado e ativado</p></div>
-              <div><span>02</span><p>Cabo OTG ligando o auxiliar ao celular Motorola bloqueado</p></div>
-              <div><span>03</span><p>Licença vinculada a um único aparelho, com validade definida pelo plano</p></div>
+              <div><span>01</span><p data-i18n="app.point1">Celular auxiliar: onde o app VERION fica instalado e ativado</p></div>
+              <div><span>02</span><p data-i18n="app.point2">Cabo OTG ligando o auxiliar ao Motorola bloqueado</p></div>
+              <div><span>03</span><p data-i18n="app.point3">Licença vinculada a um único aparelho e válida pelo plano</p></div>
             </div>
           </div>
-          <aside class="frp-card">
-            <h4>Baixar o aplicativo</h4>
+          <aside class="frp-card tilt">
+            <h4 data-i18n="app.cardTitle">Baixar o aplicativo</h4>
             <ul class="frp-list">
-              <li><span>✓</span> Android 7.0 ou superior</li>
-              <li><span>✓</span> Remoção de FRP em celulares Motorola</li>
-              <li><span>✓</span> Ativação por código do aparelho</li>
-              <li><span>✓</span> Funciona offline depois de ativado</li>
+              <li><span>✓</span> <em data-i18n="app.list1">Android 7.0 ou superior</em></li>
+              <li><span>✓</span> <em data-i18n="app.list2">Remoção de FRP em Motorola</em></li>
+              <li><span>✓</span> <em data-i18n="app.list3">Ativação por código do aparelho</em></li>
+              <li><span>✓</span> <em data-i18n="app.list4">Funciona offline depois de ativado</em></li>
             </ul>
-            <a class="btn btn-primary btn-block" id="apkDownload" href="https://github.com/mooNXy7/VERION/releases/download/app-v3/VERION.apk" rel="noopener">
+            <a class="btn btn-primary btn-block" id="apkDownload" href="https://github.com/mooNXy7/VERION/releases/download/app-v3/VERION.apk" rel="noopener" data-i18n="app.download">
               Baixar VERION.apk
             </a>
-            <p class="frp-note" id="apkMeta">v3.2 · 55 MB · Android 7+ · licença obrigatória</p>
+            <p class="frp-note" id="apkMeta" data-i18n="app.apkMeta">v3.3 · 55 MB · Android 7+ · licença obrigatória</p>
           </aside>
         </div>
 
         <div class="cards diff-grid" style="margin-top:20px">
-          <article class="card diff-card reveal">
+          <article class="card diff-card tilt reveal">
             <span class="ico">
               <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-9.5 9.5H5v-5L14.5 4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 6.5l5 5" stroke="currentColor" stroke-width="1.8"/></svg>
             </span>
-            <h3>Ferramenta criada por nós</h3>
-            <p>O motor de remoção de FRP é nosso, feito do zero, e não uma receita pronta de terceiros.</p>
+            <h3 data-i18n="diff1.t">Ferramenta criada por nós</h3>
+            <p data-i18n="diff1.p">O motor de remoção de FRP é nosso, feito do zero, e não uma receita pronta de terceiros.</p>
           </article>
-          <article class="card diff-card reveal">
+          <article class="card diff-card tilt reveal">
             <span class="ico">
               <svg viewBox="0 0 24 24"><rect x="4" y="6" width="7" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="6" width="7" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 12h2" stroke="currentColor" stroke-width="1.8"/></svg>
             </span>
-            <h3>Dois celulares, um cabo</h3>
-            <p>A vantagem única: o desbloqueio roda no seu celular auxiliar, ligado ao aparelho bloqueado por OTG.</p>
+            <h3 data-i18n="diff2.t">Dois celulares, um cabo</h3>
+            <p data-i18n="diff2.p">O desbloqueio roda no seu celular auxiliar, ligado ao aparelho bloqueado por OTG.</p>
           </article>
-          <article class="card diff-card reveal">
+          <article class="card diff-card tilt reveal">
             <span class="ico">
               <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 11.8l2.4 2.4 4.6-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <h3>Licença protegida</h3>
-            <p>Ativação assinada digitalmente, vinculada ao aparelho e com validade. A engine só é liberada com licença válida.</p>
+            <h3 data-i18n="diff3.t">Licença protegida</h3>
+            <p data-i18n="diff3.p">Ativação assinada digitalmente, vinculada ao aparelho e com validade definida pelo plano.</p>
           </article>
         </div>
       </div>
@@ -201,30 +248,30 @@
     <section class="section section-alt" id="processo">
       <div class="container">
         <div class="section-head reveal">
-          <span class="kicker">Como funciona</span>
-          <h2>Quatro passos para desbloquear</h2>
-          <p>Tudo pelo navegador e pelo app. Dúvida no caminho? O chat do site é ao vivo.</p>
+          <span class="kicker" data-i18n="proc.kicker">Como funciona</span>
+          <h2 data-i18n="proc.h2">Quatro passos para desbloquear</h2>
+          <p data-i18n="proc.p">Tudo pelo navegador e pelo app. Dúvida no caminho? O chat do site é ao vivo.</p>
         </div>
         <ol class="steps">
-          <li class="step reveal">
+          <li class="step reveal-left">
             <span class="step-num">1</span>
-            <h3>Baixe o app</h3>
-            <p>Instale o VERION no seu celular auxiliar e abra. Ele mostra o código único deste aparelho.</p>
+            <h3 data-i18n="step1.t">Baixe o app</h3>
+            <p data-i18n="step1.p">Instale o VERION no celular auxiliar e abra. Ele mostra o código único deste aparelho.</p>
           </li>
-          <li class="step reveal">
+          <li class="step reveal-left">
             <span class="step-num">2</span>
-            <h3>Alugue a licença</h3>
-            <p>Escolha o plano aqui no site, informe o código do aparelho e pague no Pix. A liberação acontece assim que o pagamento é confirmado.</p>
+            <h3 data-i18n="step2.t">Alugue a licença</h3>
+            <p data-i18n="step2.p">Escolha o plano, informe o código e pague pelo Pix. A liberação vem após a confirmação.</p>
           </li>
-          <li class="step reveal">
+          <li class="step reveal-left">
             <span class="step-num">3</span>
-            <h3>Conecte pelo OTG</h3>
-            <p>Ligue o celular Motorola bloqueado ao auxiliar com o cabo OTG. O app faz a leitura e prepara a remoção.</p>
+            <h3 data-i18n="step3.t">Conecte pelo OTG</h3>
+            <p data-i18n="step3.p">Ligue o Motorola bloqueado ao auxiliar com o cabo OTG e toque em iniciar no app.</p>
           </li>
-          <li class="step reveal">
+          <li class="step reveal-left">
             <span class="step-num">4</span>
-            <h3>FRP removido</h3>
-            <p>O app remove o FRP e o aparelho reinicia. A licença fica ativa até o fim do período contratado.</p>
+            <h3 data-i18n="step4.t">FRP removido</h3>
+            <p data-i18n="step4.p">O app apaga a partição FRP e o aparelho reinicia. A licença segue ativa pelo período do plano.</p>
           </li>
         </ol>
       </div>
@@ -234,190 +281,191 @@
     <section class="section" id="planos">
       <div class="container">
         <div class="section-head reveal">
-          <span class="kicker">Planos</span>
-          <h2>Alugue o app por um período</h2>
-          <p>Pagamento por Pix, licença liberada após a confirmação e vinculada ao seu celular auxiliar.</p>
+          <span class="kicker" data-i18n="plans.kicker">Planos</span>
+          <h2 data-i18n="plans.h2">Alugue o app por um período</h2>
+          <p data-i18n="plans.p">Pagamento por Pix, licença liberada após a confirmação e vinculada ao seu celular auxiliar.</p>
         </div>
 
-        <div class="plans-grid reveal" id="plansGrid">
-          <article class="plan-card" data-plan="24h">
+        <div class="plans-grid reveal">
+          <article class="plan-card tilt" data-plan="24h">
             <div class="plan-head">
-              <h3>Licença 24 horas</h3>
-              <p>Para desbloquear no mesmo dia.</p>
+              <h3 data-i18n="plan.24.name">Licença 24 horas</h3>
+              <p data-i18n="plan.24.desc">Para desbloquear no mesmo dia.</p>
             </div>
-            <div class="plan-price"><span class="plan-currency">R$</span><strong data-price>19,90</strong></div>
+            <div class="plan-price"><span class="plan-currency">R$</span><strong>19,90</strong></div>
             <ul class="plan-features">
-              <li><span>✓</span> Licença vinculada a 1 celular auxiliar</li>
-              <li><span>✓</span> Liberação após confirmação do Pix</li>
-              <li><span>✓</span> Remoção de FRP em Motorola</li>
-              <li><span>✓</span> Suporte pelo chat do site</li>
+              <li><span>✓</span> <em data-i18n="plans.f1">Licença vinculada a 1 celular auxiliar</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f2">Liberação após confirmação do Pix</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f3">Remoção de FRP em Motorola</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f4">Suporte pelo chat do site</em></li>
             </ul>
-            <button type="button" class="btn btn-ghost btn-block plan-btn" data-buy="24h">Escolher 24 horas</button>
+            <button type="button" class="btn btn-ghost btn-block plan-btn" data-buy="24h" data-i18n="plan.24.btn">Escolher 24 horas</button>
           </article>
 
-          <article class="plan-card featured" data-plan="7d">
-            <span class="plan-tag">Mais escolhido</span>
+          <article class="plan-card featured tilt" data-plan="7d">
+            <span class="plan-tag" data-i18n="plan.7.tag">Mais escolhido</span>
             <div class="plan-head">
-              <h3>Licença 7 dias</h3>
-              <p>Uma semana de uso.</p>
+              <h3 data-i18n="plan.7.name">Licença 7 dias</h3>
+              <p data-i18n="plan.7.desc">Uma semana de uso.</p>
             </div>
-            <div class="plan-price"><span class="plan-currency">R$</span><strong data-price>39,90</strong></div>
+            <div class="plan-price"><span class="plan-currency">R$</span><strong>39,90</strong></div>
             <ul class="plan-features">
-              <li><span>✓</span> Licença vinculada a 1 celular auxiliar</li>
-              <li><span>✓</span> Liberação após confirmação do Pix</li>
-              <li><span>✓</span> Remoção de FRP em Motorola</li>
-              <li><span>✓</span> Suporte prioritário pelo chat</li>
+              <li><span>✓</span> <em data-i18n="plans.f1">Licença vinculada a 1 celular auxiliar</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f2">Liberação após confirmação do Pix</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f3">Remoção de FRP em Motorola</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f5">Suporte prioritário pelo chat</em></li>
             </ul>
-            <button type="button" class="btn btn-primary btn-block plan-btn" data-buy="7d">Escolher 7 dias</button>
+            <button type="button" class="btn btn-primary btn-block plan-btn" data-buy="7d" data-i18n="plan.7.btn">Escolher 7 dias</button>
           </article>
 
-          <article class="plan-card" data-plan="30d">
+          <article class="plan-card tilt" data-plan="30d">
             <div class="plan-head">
-              <h3>Licença 30 dias</h3>
-              <p>Melhor custo para assistências.</p>
+              <h3 data-i18n="plan.30.name">Licença 30 dias</h3>
+              <p data-i18n="plan.30.desc">Melhor custo para assistências.</p>
             </div>
-            <div class="plan-price"><span class="plan-currency">R$</span><strong data-price>69,90</strong></div>
+            <div class="plan-price"><span class="plan-currency">R$</span><strong>69,90</strong></div>
             <ul class="plan-features">
-              <li><span>✓</span> Licença vinculada a 1 celular auxiliar</li>
-              <li><span>✓</span> Liberação após confirmação do Pix</li>
-              <li><span>✓</span> Remoção de FRP em Motorola</li>
-              <li><span>✓</span> Suporte prioritário pelo chat</li>
+              <li><span>✓</span> <em data-i18n="plans.f1">Licença vinculada a 1 celular auxiliar</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f2">Liberação após confirmação do Pix</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f3">Remoção de FRP em Motorola</em></li>
+              <li><span>✓</span> <em data-i18n="plans.f5">Suporte prioritário pelo chat</em></li>
             </ul>
-            <button type="button" class="btn btn-ghost btn-block plan-btn" data-buy="30d">Escolher 30 dias</button>
+            <button type="button" class="btn btn-ghost btn-block plan-btn" data-buy="30d" data-i18n="plan.30.btn">Escolher 30 dias</button>
           </article>
         </div>
-        <p class="plans-note reveal">A licença é pessoal, vinculada ao celular onde o app está instalado e não funciona em outro aparelho auxiliar. O aparelho bloqueado conectado pelo OTG é o Motorola.</p>
-      </div>
-    </section>
-
-    <!-- DIFERENCIAIS / MÉTRICAS -->
-    <section class="section section-alt" id="diferenciais">
-      <div class="container">
-        <div class="split">
-          <div class="split-copy reveal">
-            <span class="kicker">Por que funciona</span>
-            <h2>Testado em aparelhos reais, com licença de verdade.</h2>
-            <p>O mesmo processo que desbloqueou aparelhos na bancada está dentro do app. A diferença é que agora você roda o desbloqueio no seu próprio celular, com um cabo OTG.</p>
-            <ul class="checks">
-              <li><span>✓</span> Ferramenta desenvolvida e mantida pela VERION</li>
-              <li><span>✓</span> Teste real em dispositivo antes de cada entrega de versão</li>
-              <li><span>✓</span> Licença assinada digitalmente e vinculada ao aparelho</li>
-              <li><span>✓</span> APK verificado: build modificado não ativa</li>
-              <li><span>✓</span> Assets críticos cifrados e liberados só com licença</li>
-            </ul>
-          </div>
-          <div class="metric-grid reveal">
-            <div class="metric"><strong data-count="98" data-suffix="%">0</strong><span>aprovam o atendimento</span></div>
-            <div class="metric"><strong data-count="4200" data-suffix="+">0</strong><span>aparelhos liberados</span></div>
-            <div class="metric"><strong data-count="24" data-suffix="h">0</strong><span>para começar a usar</span></div>
-            <div class="metric"><strong data-count="1" data-suffix=" aparelho">0</strong><span>por licença</span></div>
-          </div>
-        </div>
+        <p class="plans-note reveal" data-i18n="plans.note">A licença é pessoal, vinculada ao celular onde o app está instalado e não funciona em outro aparelho auxiliar. O aparelho bloqueado conectado pelo OTG é o Motorola.</p>
       </div>
     </section>
 
     <!-- RESENHAS -->
-    <section class="section" id="resenhas">
+    <section class="section section-alt" id="resenhas">
       <div class="container">
         <div class="section-head reveal">
-          <span class="kicker">Avaliações</span>
-          <h2>Quem já desbloqueou com o app</h2>
-          <p>Relatos de clientes e assistências que alugaram a licença e fizeram o serviço com o próprio celular.</p>
+          <span class="kicker" data-i18n="rev.kicker">Avaliações</span>
+          <h2 data-i18n="rev.h2">Quem já desbloqueou com o app</h2>
+          <p data-i18n="rev.p">Relatos de clientes e assistências que alugaram a licença e fizeram o serviço com o próprio celular.</p>
         </div>
         <div class="cards quotes-grid">
-          <figure class="card quote reveal">
+          <figure class="card quote tilt reveal">
             <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <blockquote>“Usei meu celular e um cabo OTG pra desbloquear o Motorola do meu irmão. O app leu o aparelho e removeu o FRP de primeira.”</blockquote>
-            <figcaption><span class="avatar">R</span> Rafael M. <small>Licença 24 horas</small></figcaption>
+            <blockquote data-i18n="q1">“Usei meu celular e um cabo OTG pra desbloquear o Motorola do meu irmão. O app leu o aparelho e removeu o FRP de primeira.”</blockquote>
+            <figcaption><span class="avatar">R</span> <span><b data-i18n="q1.n">Rafael M.</b> <small data-i18n="q1.p">Licença 24 horas</small></span></figcaption>
           </figure>
-          <figure class="card quote reveal">
+          <figure class="card quote tilt reveal">
             <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <blockquote>“Paguei no Pix e a licença liberou rapidinho. Não precisei mandar celular pra ninguém, fiz tudo em casa com dois aparelhos.”</blockquote>
-            <figcaption><span class="avatar">A</span> Amanda S. <small>Licença 7 dias</small></figcaption>
+            <blockquote data-i18n="q2">“Paguei no Pix e a licença liberou rápido. Fiz tudo em casa com dois aparelhos.”</blockquote>
+            <figcaption><span class="avatar">A</span> <span><b data-i18n="q2.n">Amanda S.</b> <small data-i18n="q2.p">Licença 7 dias</small></span></figcaption>
           </figure>
-          <figure class="card quote reveal">
+          <figure class="card quote tilt reveal">
             <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <blockquote>“Tinha medo de danificar o sistema. O passo a passo pelo app foi claro e o aparelho voltou funcionando normal.”</blockquote>
-            <figcaption><span class="avatar">D</span> Diego L. <small>Licença 24 horas</small></figcaption>
+            <blockquote data-i18n="q3">“Tinha medo de danificar o sistema. O passo a passo foi claro e o aparelho voltou normal.”</blockquote>
+            <figcaption><span class="avatar">D</span> <span><b data-i18n="q3.n">Diego L.</b> <small data-i18n="q3.p">Licença 24 horas</small></span></figcaption>
           </figure>
-          <figure class="card quote reveal">
+          <figure class="card quote tilt reveal">
             <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <blockquote>“Sou de assistência parceira e peguei a licença de 30 dias. Já desbloqueei vários Motorola com o mesmo celular auxiliar.”</blockquote>
-            <figcaption><span class="avatar">C</span> Camila R. <small>Licença 30 dias</small></figcaption>
-          </figure>
-          <figure class="card quote reveal">
-            <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <blockquote>“O que me convenceu foi a ferramenta ser feita por eles. Ativação simples, sem complicação e com suporte no chat.”</blockquote>
-            <figcaption><span class="avatar">B</span> Bruno T. <small>Licença 7 dias</small></figcaption>
-          </figure>
-          <figure class="card quote reveal">
-            <div class="stars" aria-label="5 de 5 estrelas">★★★★★</div>
-            <blockquote>“Comprei um Motorola usado que estava bloqueado. Baixei o app, aluguei a licença e em poucos minutos estava usando o celular.”</blockquote>
-            <figcaption><span class="avatar">P</span> Patrícia N. <small>Licença 24 horas</small></figcaption>
+            <blockquote data-i18n="q4">“Sou de assistência parceira e peguei a licença de 30 dias. Já desbloqueei vários Motorola com o mesmo auxiliar.”</blockquote>
+            <figcaption><span class="avatar">C</span> <span><b data-i18n="q4.n">Camila R.</b> <small data-i18n="q4.p">Licença 30 dias</small></span></figcaption>
           </figure>
         </div>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="section section-alt" id="faq">
+    <section class="section" id="faq">
       <div class="container faq-wrap">
         <div class="section-head reveal">
-          <span class="kicker">Dúvidas rápidas</span>
-          <h2>Perguntas que chegam todo dia</h2>
+          <span class="kicker" data-i18n="faq.kicker">Dúvidas rápidas</span>
+          <h2 data-i18n="faq.h2">Perguntas que chegam todo dia</h2>
         </div>
         <div class="faq-list reveal">
           <details>
-            <summary>O que estou alugando exatamente?</summary>
-            <p>O aluguel do aplicativo VERION, que roda no seu celular auxiliar. Com ele e um cabo OTG você mesmo remove o FRP do celular Motorola bloqueado. Não fazemos o serviço remotamente nem recebemos o aparelho.</p>
+            <summary data-i18n="faq.q1">O que estou alugando exatamente?</summary>
+            <p data-i18n="faq.a1">O aluguel do aplicativo VERION, que roda no seu celular auxiliar. Com ele e um cabo OTG você mesmo remove o FRP do Motorola bloqueado. Não fazemos o serviço remotamente nem recebemos o aparelho.</p>
           </details>
           <details>
-            <summary>Do que eu preciso para usar?</summary>
-            <p>De dois celulares: um auxiliar (Android 7.0+) com o app instalado e um cabo OTG, além do celular Motorola bloqueado que será desbloqueado. No primeiro uso, o auxiliar precisa de internet para ativar a licença.</p>
+            <summary data-i18n="faq.q2">Do que eu preciso para usar?</summary>
+            <p data-i18n="faq.a2">De dois celulares: um auxiliar (Android 7.0+) com o app instalado e um cabo OTG, além do Motorola bloqueado. No primeiro uso, o auxiliar precisa de internet para ativar a licença.</p>
           </details>
           <details>
-            <summary>Como pago e como recebo a licença?</summary>
-            <p>Escolha o plano no site, informe o código do aparelho mostrado no app e pague pelo Pix. Assim que o pagamento é confirmado, a licença é liberada para aquele aparelho e o app ativa sozinho.</p>
+            <summary data-i18n="faq.q3">Como pago e como recebo a licença?</summary>
+            <p data-i18n="faq.a3">Escolha o plano, informe o código do aparelho mostrado no app e pague pelo Pix. Após a confirmação, a licença é liberada para aquele aparelho e o app ativa sozinho.</p>
           </details>
           <details>
-            <summary>O app funciona em qualquer Motorola?</summary>
-            <p>O foco é remoção de FRP em celulares Motorola. Se o seu modelo não for compatível, pergunte no chat antes de comprar informando o modelo.</p>
+            <summary data-i18n="faq.q4">O app funciona em qualquer Motorola?</summary>
+            <p data-i18n="faq.a4">O foco é remoção de FRP em celulares Motorola. Se o seu modelo não for compatível, pergunte no chat antes de comprar informando o modelo.</p>
           </details>
           <details>
-            <summary>Quanto tempo a licença dura?</summary>
-            <p>Depende do plano: 24 horas, 7 dias ou 30 dias contados da ativação. Durante esse período a licença fica ativa no celular auxiliar. Depois é só alugar de novo se precisar.</p>
+            <summary data-i18n="faq.q5">Quanto tempo a licença dura?</summary>
+            <p data-i18n="faq.a5">Depende do plano: 24 horas, 7 dias ou 30 dias contados da ativação. Durante esse período a licença fica ativa no celular auxiliar. Depois é só alugar de novo se precisar.</p>
           </details>
           <details>
-            <summary>A licença funciona em outro celular?</summary>
-            <p>Não. Ela é assinada digitalmente e vinculada ao código do aparelho auxiliar. Em outro celular o app não valida a licença.</p>
+            <summary data-i18n="faq.q6">A licença funciona em outro celular?</summary>
+            <p data-i18n="faq.a6">Não. Ela é assinada digitalmente e vinculada ao código do aparelho auxiliar. Em outro celular o app não valida a licença.</p>
           </details>
           <details>
-            <summary>O serviço é seguro?</summary>
-            <p>Sim. A ferramenta é desenvolvida por nós e testada em dispositivos reais. Os arquivos críticos do app ficam cifrados e só são liberados com uma licença válida.</p>
+            <summary data-i18n="faq.q7">O app remove os dados do celular?</summary>
+            <p data-i18n="faq.a7">Não. O app apaga somente a partição FRP do Motorola bloqueado, sem tocar nas demais partições do aparelho.</p>
           </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TERMOS -->
+    <section class="section section-alt" id="termos">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker" data-i18n="terms.kicker">Termos e responsabilidade</span>
+          <h2 data-i18n="terms.h2">Use somente em aparelhos seus</h2>
+          <p data-i18n="terms.p">A transparência faz parte da ferramenta. Antes de alugar, leia o que o VERION apoia e o que não apoia.</p>
+        </div>
+        <div class="cards terms-grid">
+          <article class="card terms-card tilt reveal">
+            <span class="ico">
+              <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12.2l2.2 2.2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3 data-i18n="terms.c1t">Uso permitido</h3>
+            <p data-i18n="terms.c1p">A ferramenta deve ser usada apenas em aparelhos de propriedade do próprio usuário ou que ele tenha autorização expressa para desbloquear, como os de sua assistência.</p>
+          </article>
+          <article class="card terms-card tilt reveal">
+            <span class="ico">
+              <svg viewBox="0 0 24 24"><path d="M12 4l8 14H4l8-14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4M12 16h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </span>
+            <h3 data-i18n="terms.c2t">Não apoiamos e não nos responsabilizamos</h3>
+            <p data-i18n="terms.c2p">Não apoiamos, não incentivamos e não nos responsabilizamos pelo uso do app em celulares que não sejam do destinatário correto — por exemplo, aparelhos furtados, roubados ou de terceiros sem autorização. A responsabilidade pelo uso é exclusivamente de quem roda a ferramenta.</p>
+          </article>
+          <article class="card terms-card tilt reveal">
+            <span class="ico">
+              <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <h3 data-i18n="terms.c3t">Propriedade da aplicação</h3>
+            <p data-i18n="terms.c3p">O aplicativo VERION, seu motor, sua interface e seus ativos foram desenvolvidos integralmente por nós, do zero, e são de nossa propriedade. É proibida a cópia, redistribuição ou modificação não autorizada.</p>
+          </article>
+        </div>
+        <div class="terms-action reveal">
+          <button type="button" class="btn btn-ghost" data-open-terms data-i18n="terms.open">Ler os termos completos</button>
         </div>
       </div>
     </section>
 
     <!-- CTA -->
     <section class="cta-band" id="contato">
-      <div class="container cta-inner reveal">
+      <div class="container cta-inner reveal-scale">
         <div>
-          <span class="kicker light">Atendimento</span>
-          <h2>Pronto para desbloquear?</h2>
-          <p>Baixe o app, escolha o plano e ative após a confirmação do Pix. Em dúvida, chame no chat do site.</p>
+          <span class="kicker light" data-i18n="cta.kicker">Atendimento</span>
+          <h2 data-i18n="cta.h2">Pronto para desbloquear?</h2>
+          <p data-i18n="cta.p">Baixe o app, escolha o plano e ative após a confirmação do Pix. Em dúvida, chame no chat do site.</p>
         </div>
         <div class="cta-actions">
           <a class="btn btn-whats" id="apkDownload2" href="https://github.com/mooNXy7/VERION/releases/download/app-v3/VERION.apk" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 12l4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Baixar o app
+            <span data-i18n="cta.dl">Baixar o app</span>
           </a>
-          <button type="button" class="btn btn-outline-light" data-chat-open>Abrir chat ao vivo</button>
+          <button type="button" class="btn btn-outline-light" data-chat-open data-i18n="cta.chat">Abrir chat ao vivo</button>
         </div>
         <div class="cta-meta">
-          <span>Licença após confirmação via Pix</span>
-          <span>Chat em tempo real no site</span>
-          <span>App vinculado a 1 celular auxiliar</span>
+          <span data-i18n="cta.m1">Licença após confirmação via Pix</span>
+          <span data-i18n="cta.m2">Chat em tempo real no site</span>
+          <span data-i18n="cta.m3">App vinculado a 1 celular auxiliar</span>
         </div>
       </div>
     </section>
@@ -426,113 +474,179 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="#topo" aria-label="VERION — início">
-          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-            <rect width="48" height="48" rx="14" fill="#1c5ee0"/>
-            <path d="M15 15l9 19 9-19" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <a class="brand" href="#topo" aria-label="VERION — início" data-i18n-aria="brand.aria">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="bt2" x1="0" y1="0" x2="64" y2="64">
+                <stop stop-color="#12305f"/><stop offset="1" stop-color="#030815"/>
+              </linearGradient>
+              <linearGradient id="bv2" x1="18" y1="19" x2="46" y2="47">
+                <stop stop-color="#a8dcff"/><stop offset="0.58" stop-color="#2f7cff"/><stop offset="1" stop-color="#4d94ff"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="17" fill="url(#bt2)"/>
+            <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="15.9" fill="none" stroke="#96c4ff" stroke-opacity="0.38" stroke-width="1.4"/>
+            <path d="M18.3 19.5 32 45.8 45.7 19.5" fill="none" stroke="url(#bv2)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="47" cy="14.4" r="2.8" fill="#c8eaff"/>
           </svg>
           <span class="brand-name">VERION</span>
         </a>
-        <p>App de remoção de FRP para celulares Motorola. Desbloqueie usando outro celular e um cabo OTG.</p>
+        <p data-i18n="foot.desc">App de remoção de FRP para celulares Motorola. Desbloqueie usando outro celular e um cabo OTG.</p>
       </div>
       <div class="footer-col">
-        <h3>Produto</h3>
-        <a href="#app">O aplicativo</a>
-        <a href="#planos">Planos e licença</a>
-        <a href="#processo">Como funciona</a>
-        <a href="#resenhas">Avaliações</a>
-        <a href="#faq">Dúvidas</a>
+        <h3 data-i18n="foot.col1">Produto</h3>
+        <a href="#app" data-i18n="nav.app">O app</a>
+        <a href="#planos" data-i18n="nav.plans">Planos</a>
+        <a href="#processo" data-i18n="nav.how">Como funciona</a>
+        <a href="#resenhas" data-i18n="nav.reviews">Avaliações</a>
+        <a href="#faq" data-i18n="nav.faq">Dúvidas</a>
       </div>
       <div class="footer-col">
-        <h3>Atendimento</h3>
-        <button type="button" class="footer-link" data-chat-open>Chat ao vivo no site</button>
-        <a href="#planos">Ativar licença</a>
-        <a href="#app">Baixar o app</a>
+        <h3 data-i18n="foot.col2">Atendimento</h3>
+        <button type="button" class="footer-link" data-chat-open data-i18n="nav.chat">Falar no chat</button>
+        <a href="#planos" data-i18n="plans.kicker">Planos</a>
+        <a href="#app" data-i18n="app.cardTitle">Baixar o aplicativo</a>
       </div>
       <div class="footer-col">
-        <h3>Licença</h3>
-        <span>Vinculada a 1 celular auxiliar</span>
-        <span>Ativação após confirmação do Pix</span>
-        <span>Suporte pelo chat do site</span>
+        <h3 data-i18n="foot.col3">Termos</h3>
+        <button type="button" class="footer-link" data-open-terms data-i18n="foot.terms">Termos de uso</button>
+        <span data-i18n="foot.lic1">Vinculada a 1 celular auxiliar</span>
+        <span data-i18n="foot.lic2">Ativação após confirmação do Pix</span>
+        <span data-i18n="foot.lic3">Suporte pelo chat do site</span>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© <span id="ano"></span> VERION · App de remoção de FRP para Motorola. Todos os direitos reservados.</span>
-      <span>Ferramenta própria · testada em aparelhos reais.</span>
+      <span>© <span id="ano"></span> <span data-i18n="foot.copy">VERION · App de remoção de FRP para Motorola. Todos os direitos reservados.</span></span>
+      <span data-i18n="foot.tag">Ferramenta própria · testada em aparelhos reais.</span>
     </div>
   </footer>
+
+  <!-- POPUP DE BOAS-VINDAS -->
+  <div class="modal-overlay" id="welcomeModal" hidden>
+    <div class="modal-card welcome-card" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+      <div class="welcome-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="wv" x1="18" y1="19" x2="46" y2="47">
+              <stop stop-color="#a8dcff"/><stop offset="0.58" stop-color="#2f7cff"/><stop offset="1" stop-color="#4d94ff"/>
+            </linearGradient>
+          </defs>
+          <path d="M18.3 19.5 32 45.8 45.7 19.5" fill="none" stroke="url(#wv)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="47" cy="14.4" r="2.8" fill="#c8eaff"/>
+        </svg>
+      </div>
+      <span class="kicker" data-i18n="wel.kicker">Bem-vindo</span>
+      <h2 id="welTitle" data-i18n="wel.title">Antes de começar</h2>
+      <p class="welcome-text" data-i18n="wel.p">O VERION é uma ferramenta própria de remoção de FRP, alugada por licença. Não apoiamos nem nos responsabilizamos pelo uso do app em celulares que não sejam do destinatário correto. Ao continuar, você declara que o aparelho é seu ou que tem autorização para desbloqueá-lo.</p>
+      <div class="welcome-langs">
+        <span class="welcome-lang-label" data-i18n="wel.lang">Idioma</span>
+        <div class="lang-list">
+          <button type="button" class="lang-opt" data-lang="pt">Português</button>
+          <button type="button" class="lang-opt" data-lang="en">English</button>
+          <button type="button" class="lang-opt" data-lang="es">Español</button>
+        </div>
+      </div>
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-ghost" id="welcomeTerms" data-i18n="wel.terms">Ler os termos</button>
+        <button type="button" class="btn btn-primary" id="welcomeOk" data-i18n="wel.ok">Entendi e continuo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE TERMOS -->
+  <div class="modal-overlay" id="termsModal" hidden>
+    <div class="modal-card terms-modal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+      <button type="button" class="modal-close" id="termsClose" aria-label="Fechar" data-i18n-aria="tm.close">✕</button>
+      <span class="kicker">VERION</span>
+      <h2 id="termsTitle" data-i18n="tm.title">Termos de uso</h2>
+      <div class="terms-body">
+        <h3 data-i18n="tm.1t">1. Objeto</h3>
+        <p data-i18n="tm.1p">O VERION disponibiliza o aluguel de um aplicativo de remoção de FRP para celulares Motorola, executado em um celular auxiliar com um cabo OTG. A licença é pessoal, vinculada ao aparelho auxiliar e tem a validade do plano contratado.</p>
+        <h3 data-i18n="tm.2t">2. Uso permitido</h3>
+        <p data-i18n="tm.2p">O app deve ser usado somente em aparelhos de propriedade do usuário ou com autorização expressa do proprietário. Não apoiamos, não incentivamos e não nos responsabilizamos pelo uso em celulares que não sejam do destinatário correto, incluindo aparelhos furtados, roubados, perdidos ou de terceiros sem autorização.</p>
+        <h3 data-i18n="tm.3t">3. Responsabilidade</h3>
+        <p data-i18n="tm.3p">A execução da remoção é feita por você, no seu aparelho e com o seu cabo. A responsabilidade por qualquer dano, perda de dados ou uso indevido é exclusivamente de quem utiliza a ferramenta. O VERION não realiza atendimento remoto nem recebe aparelhos.</p>
+        <h3 data-i18n="tm.4t">4. Propriedade intelectual</h3>
+        <p data-i18n="tm.4p">O aplicativo, o motor de remoção, a interface, os textos e os ativos foram desenvolvidos integralmente por nós, do zero, e são de nossa propriedade. É proibida a cópia, redistribuição, engenharia reversa para revenda ou modificação não autorizada.</p>
+        <h3 data-i18n="tm.5t">5. Pagamento e licença</h3>
+        <p data-i18n="tm.5p">A licença é liberada somente após a confirmação do pagamento via Pix. Licenças podem ser revogadas em caso de uso indevido ou violação destes termos, sem reembolso.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="termsClose2" data-i18n="tm.close">Fechar</button>
+    </div>
+  </div>
 
   <!-- MODAL DE CHECKOUT -->
   <div class="modal-overlay" id="checkoutModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="coTitle">
-      <button type="button" class="modal-close" id="coClose" aria-label="Fechar">✕</button>
+      <button type="button" class="modal-close" id="coClose" aria-label="Fechar" data-i18n-aria="co.close">✕</button>
       <div id="coStep1">
-        <span class="kicker">Pagamento via Pix</span>
-        <h2 id="coTitle">Finalizar aluguel</h2>
+        <span class="kicker" data-i18n="co.kicker">Pagamento via Pix</span>
+        <h2 id="coTitle" data-i18n="co.title">Finalizar aluguel</h2>
         <div class="co-plan" id="coPlanSummary">Licença — R$ —</div>
-        <label class="co-label" for="coDevice">Código do aparelho (aparece no app)</label>
+        <label class="co-label" for="coDevice" data-i18n="co.deviceLabel">Código do aparelho (aparece no app)</label>
         <input class="co-input" id="coDevice" type="text" placeholder="VN-XXXX-XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" spellcheck="false">
-        <p class="co-hint">Abra o app no celular auxiliar e copie o código da tela de ativação.</p>
-        <label class="co-label" for="coName">Seu nome (opcional)</label>
-        <input class="co-input" id="coName" type="text" placeholder="Como podemos te chamar" maxlength="60" autocomplete="name">
-        <button type="button" class="btn btn-primary btn-block" id="coPayBtn">Gerar Pix</button>
+        <p class="co-hint" data-i18n="co.deviceHint">Abra o app no celular auxiliar e copie o código da tela de ativação.</p>
+        <label class="co-label" for="coName" data-i18n="co.nameLabel">Seu nome (opcional)</label>
+        <input class="co-input" id="coName" type="text" placeholder="Como podemos te chamar" maxlength="60" autocomplete="name" data-i18n-placeholder="co.namePh">
+        <button type="button" class="btn btn-primary btn-block" id="coPayBtn" data-i18n="co.pay">Gerar Pix</button>
         <p class="co-error" id="coError" role="alert"></p>
       </div>
       <div id="coStep2" hidden>
-        <span class="kicker">Pix gerado</span>
-        <h2 id="coPixTitle">Pague para liberar a licença</h2>
+        <span class="kicker" data-i18n="co.kicker2">Pix gerado</span>
+        <h2 id="coPixTitle" data-i18n="co.title2">Pague para liberar a licença</h2>
         <div class="co-amount" id="coAmount">R$ —</div>
         <div class="qr-box"><img id="coQrImg" alt="QR Code do Pix" hidden><canvas id="coQrCanvas" width="220" height="220"></canvas></div>
-        <label class="co-label" for="coPixCode">Pix copia e cola</label>
+        <label class="co-label" for="coPixCode" data-i18n="co.pixLabel">Pix copia e cola</label>
         <div class="co-copy-row">
           <input class="co-input" id="coPixCode" type="text" readonly>
-          <button type="button" class="btn btn-ghost co-copy-btn" id="coCopyPix">Copiar</button>
+          <button type="button" class="btn btn-ghost co-copy-btn" id="coCopyPix" data-i18n="co.copy">Copiar</button>
         </div>
-        <div class="co-status"><span class="co-spinner"></span><span id="coStatusText">Aguardando pagamento…</span></div>
-        <p class="co-hint">A licença é liberada aqui e no app assim que o Pix for confirmado. Pode fechar esta janela e voltar depois — o pagamento continua valendo.</p>
+        <div class="co-status"><span class="co-spinner"></span><span id="coStatusText" data-i18n="co.waiting">Aguardando pagamento…</span></div>
+        <p class="co-hint" data-i18n="co.hint2">A licença é liberada aqui e no app assim que o Pix for confirmado. Pode fechar esta janela e voltar depois — o pagamento continua valendo.</p>
       </div>
       <div id="coStep3" hidden>
-        <span class="kicker">Pagamento confirmado</span>
-        <h2>Licença liberada!</h2>
+        <span class="kicker" data-i18n="co.kicker3">Pagamento confirmado</span>
+        <h2 data-i18n="co.title3">Licença liberada!</h2>
         <p class="co-hint" id="coPaidHint">Abra o app no mesmo celular do código informado e toque em “Já paguei — verificar agora”. Ele ativa sozinho.</p>
-        <label class="co-label" for="coLicense">Código de ativação (também pode colar no app)</label>
+        <label class="co-label" for="coLicense" data-i18n="co.licLabel">Código de ativação (também pode colar no app)</label>
         <div class="co-copy-row">
           <input class="co-input" id="coLicense" type="text" readonly>
-          <button type="button" class="btn btn-ghost co-copy-btn" id="coCopyLic">Copiar</button>
+          <button type="button" class="btn btn-ghost co-copy-btn" id="coCopyLic" data-i18n="co.copy">Copiar</button>
         </div>
-        <a class="btn btn-primary btn-block" href="#app">Voltar ao app</a>
+        <a class="btn btn-primary btn-block" href="#app" data-i18n="co.back">Voltar ao app</a>
         <p class="co-error" id="coError2" role="alert"></p>
       </div>
     </div>
   </div>
 
   <!-- CHAT (widget) -->
-  <button type="button" class="chat-fab" id="chatFab" aria-label="Abrir chat de atendimento" aria-expanded="false" aria-controls="chatPanel">
+  <button type="button" class="chat-fab" id="chatFab" aria-label="Abrir chat de atendimento" aria-expanded="false" aria-controls="chatPanel" data-i18n-aria="chat.aria">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 4v-15z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span class="chat-fab-badge" id="chatBadge" hidden>1</span>
   </button>
 
-  <section class="chat-panel" id="chatPanel" aria-label="Chat de atendimento" hidden>
+  <section class="chat-panel" id="chatPanel" aria-label="Chat de atendimento" data-i18n-aria="chat.aria" hidden>
     <header class="chat-head">
       <div class="chat-head-info">
         <span class="chat-avatar">V</span>
         <div>
           <strong>VERION</strong>
-          <span class="chat-status" id="chatStatus"><i></i> Conectando…</span>
+          <span class="chat-status" id="chatStatus"><i></i> <span data-i18n="chat.statusConnecting">Conectando…</span></span>
         </div>
       </div>
-      <button type="button" class="chat-close" id="chatClose" aria-label="Fechar chat">✕</button>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Fechar chat" data-i18n-aria="chat.close">✕</button>
     </header>
     <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
     <form class="chat-form" id="chatForm">
-      <input type="text" id="chatInput" placeholder="Escreva sua mensagem…" autocomplete="off" maxlength="2000" aria-label="Mensagem">
-      <button type="submit" aria-label="Enviar">
+      <input type="text" id="chatInput" placeholder="Escreva sua mensagem…" autocomplete="off" maxlength="2000" aria-label="Mensagem" data-i18n-placeholder="chat.placeholder">
+      <button type="submit" aria-label="Enviar" data-i18n-aria="chat.send">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6-7-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       </button>
     </form>
   </section>
 
   <script src="assets/vendor/qrcode.js" defer></script>
+  <script src="i18n.js" defer></script>
   <script src="site.js" defer></script>
   <script src="chat.js" defer></script>
 </body>
