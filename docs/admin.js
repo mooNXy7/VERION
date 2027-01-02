@@ -20,7 +20,11 @@
   const soundBtn = $("#soundBtn"), logout = $("#logout");
   const notifBanner = $("#notifBanner"), notifBtn = $("#notifBtn");
 
-  function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
+    }[c]));
+  }
   function fmtTime(ts) {
     const d = new Date(ts || Date.now());
     const today = new Date();

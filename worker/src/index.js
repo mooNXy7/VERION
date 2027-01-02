@@ -29,6 +29,37 @@ function validDevice(v) {
   return /^VN-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/.test(String(v || ""));
 }
 
+const DEFAULT_ORIGINS = [
+  "https://verion-assistencia-oficial.pages.dev",
+  "https://moonxy7.github.io",
+];
+
+function allowedOrigins(env) {
+  const raw = String((env && env.ALLOWED_ORIGINS) || "").trim();
+  return raw ? raw.split(",").map((x) => x.trim()).filter(Boolean) : DEFAULT_ORIGINS;
+}
+
+function safeEqual(a, b) {
+  const ea = new TextEncoder().encode(String(a == null ? "" : a));
+  const eb = new TextEncoder().encode(String(b == null ? "" : b));
+  if (ea.length !== eb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ea.length; i++) diff |= ea[i] ^ eb[i];
+  return diff === 0;
+}
+
+// Só libera quando o pagamento aprovado no Mercado Pago é realmente o Pix
+// daquele pedido, pelo valor exato e com a mesma referência externa.
+function mpPaymentMatches(order, payment) {
+  if (!order || !payment) return false;
+  if (payment.status !== "approved") return false;
+  if (String(payment.external_reference || "") !== String(order.id)) return false;
+  const paidCents = Math.round(Number(payment.transaction_amount || 0) * 100);
+  if (paidCents !== Number(order.amountCents || 0)) return false;
+  if (payment.payment_method_id && payment.payment_method_id !== "pix") return false;
+  return true;
+}
+
 function b64url(bytes) {
   let bin = "";
   const arr = new Uint8Array(bytes);
@@ -147,6 +178,27 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const path = url.pathname;
+    const origin = req.headers.get("origin") || "";
+    const origins = allowedOrigins(env);
+    const isAdminPath = path.startsWith("/api/admin/");
+    const originAllowed = !origin || origins.includes(origin);
+
+    if (isAdminPath && !originAllowed) {
+      return json({ error: "forbidden_origin" }, 403);
+    }
+
+    if (req.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "access-control-allow-origin": isAdminPath ? (origin || "*") : "*",
+          "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
+          "access-control-allow-headers": "content-type, authorization",
+          "access-control-max-age": "86400",
+          "vary": "Origin",
+        },
+      });
+    }
 
     if (path === "/api/ws") {
       const id = env.CHAT.idFromName("global");
@@ -163,6 +215,18 @@ export default {
       const plan = PLANS[body.plan];
       if (!plan) return json({ error: "invalid_plan" }, 400);
       if (!validDevice(body.device)) return json({ error: "invalid_device" }, 400);
+
+      const stub = env.STORE.get(env.STORE.idFromName("global"));
+      const gateRes = await stub.fetch("https://store/", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "order_gate",
+          device: String(body.device).toUpperCase(),
+          ip: req.headers.get("cf-connecting-ip") || "0.0.0.0",
+        }),
+      });
+      const gate = await gateRes.json().catch(() => ({}));
+      if (!gateRes.ok) return json({ error: gate.error || "limit" }, gateRes.status || 429);
 
       const order = {
         id: newId("o"),
@@ -201,7 +265,6 @@ export default {
         return json({ error: "payment_unavailable" }, 503);
       }
 
-      const stub = env.STORE.get(env.STORE.idFromName("global"));
       const r = await stub.fetch("https://store/", {
         method: "POST",
         body: JSON.stringify({ action: "create_order", order }),
@@ -233,7 +296,25 @@ export default {
       });
       const data = await r.json();
       if (!r.ok) return json({ error: data.error || "not_found" }, r.status || 404);
-      const order = data.order;
+      let order = data.order;
+
+      // Fallback sem webhook: consulta o Mercado Pago direto enquanto o pedido está pendente.
+      if (order && order.status !== "paid" && order.mpPaymentId && env.MP_ACCESS_TOKEN) {
+        const payment = await mpGetPayment(env, order.mpPaymentId);
+        if (mpPaymentMatches(order, payment)) {
+          await stub.fetch("https://store/", {
+            method: "POST",
+            body: JSON.stringify({ action: "confirm_order", id: order.id, mpPaymentId: String(order.mpPaymentId) }),
+          });
+          const r2 = await stub.fetch("https://store/", {
+            method: "POST",
+            body: JSON.stringify({ action: "get_order", id: order.id }),
+          });
+          const d2 = await r2.json().catch(() => ({}));
+          if (r2.ok && d2.order) order = d2.order;
+        }
+      }
+
       let licenseToken = null;
       if (order && order.status === "paid") {
         const lr = await stub.fetch("https://store/", {
@@ -258,6 +339,27 @@ export default {
       const device = url.searchParams.get("device") || "";
       if (!validDevice(device)) return json({ error: "invalid_device" }, 400);
       const stub = env.STORE.get(env.STORE.idFromName("global"));
+
+      // Se o cliente pagou mas fechou o checkout antes da confirmação, o app
+      // reconcilia aqui pelo Mercado Pago antes de responder.
+      if (env.MP_ACCESS_TOKEN) {
+        const pr = await stub.fetch("https://store/", {
+          method: "POST",
+          body: JSON.stringify({ action: "pending_orders_device", device }),
+        });
+        const pd = await pr.json().catch(() => ({}));
+        for (const o of (pd.orders || [])) {
+          if (!o.mpPaymentId) continue;
+          const payment = await mpGetPayment(env, o.mpPaymentId);
+          if (mpPaymentMatches(o, payment)) {
+            await stub.fetch("https://store/", {
+              method: "POST",
+              body: JSON.stringify({ action: "confirm_order", id: o.id, mpPaymentId: String(o.mpPaymentId) }),
+            });
+          }
+        }
+      }
+
       const r = await stub.fetch("https://store/", {
         method: "POST",
         body: JSON.stringify({ action: "get_license", device }),
@@ -283,9 +385,15 @@ export default {
       if (!paymentId) return json({ ok: true });
       const payment = await mpGetPayment(env, paymentId);
       if (!payment || payment.status !== "approved") return json({ ok: true });
-      const orderId = payment.external_reference;
+      const orderId = String(payment.external_reference || "");
       if (!orderId) return json({ ok: true });
       const stub = env.STORE.get(env.STORE.idFromName("global"));
+      const or = await stub.fetch("https://store/", {
+        method: "POST",
+        body: JSON.stringify({ action: "get_order", id: orderId }),
+      });
+      const od = await or.json().catch(() => ({}));
+      if (!or.ok || !mpPaymentMatches(od.order, payment)) return json({ ok: true });
       const r = await stub.fetch("https://store/", {
         method: "POST",
         body: JSON.stringify({ action: "confirm_order", id: orderId, mpPaymentId: String(paymentId) }),
@@ -296,9 +404,14 @@ export default {
 
     // ---- rotas administrativas (Bearer ADMIN_TOKEN) ----
     if (path.startsWith("/api/admin/")) {
+      const adminOrigin = origin || "*";
+      const aj = (data, status = 200) => json(data, status, {
+        "access-control-allow-origin": adminOrigin,
+        "vary": "Origin",
+      });
       const auth = req.headers.get("authorization") || "";
-      if (!env.ADMIN_TOKEN || auth !== "Bearer " + env.ADMIN_TOKEN) {
-        return json({ error: "unauthorized" }, 401);
+      if (!env.ADMIN_TOKEN || !safeEqual(auth, "Bearer " + env.ADMIN_TOKEN)) {
+        return aj({ error: "unauthorized" }, 401);
       }
       const stub = env.STORE.get(env.STORE.idFromName("global"));
       const sub = path.slice("/api/admin/".length);
@@ -309,7 +422,7 @@ export default {
           body: JSON.stringify({ action: "list_orders" }),
         });
         const data = await r.json();
-        return json(data);
+        return aj(data);
       }
       if (sub.startsWith("orders/") && sub.endsWith("/confirm") && req.method === "POST") {
         const id = sub.slice("orders/".length, -"/confirm".length);
@@ -318,7 +431,7 @@ export default {
           body: JSON.stringify({ action: "confirm_order", id, manual: true }),
         });
         const data = await r.json();
-        return json(data, r.ok ? 200 : 400);
+        return aj(data, r.ok ? 200 : 400);
       }
       if (sub.startsWith("orders/") && req.method === "DELETE") {
         const id = sub.slice("orders/".length);
@@ -327,12 +440,31 @@ export default {
           body: JSON.stringify({ action: "delete_order", id }),
         });
         const data = await r.json();
-        return json(data, r.ok ? 200 : 400);
+        return aj(data, r.ok ? 200 : 400);
+      }
+      if (sub === "licenses" && req.method === "GET") {
+        const r = await stub.fetch("https://store/", {
+          method: "POST",
+          body: JSON.stringify({ action: "list_licenses" }),
+        });
+        const data = await r.json();
+        return aj(data);
+      }
+      if (sub === "licenses/expire" && req.method === "POST") {
+        let body;
+        try { body = await req.json(); } catch (_) { return aj({ error: "bad_json" }, 400); }
+        if (!validDevice(body.device)) return aj({ error: "invalid_device" }, 400);
+        const r = await stub.fetch("https://store/", {
+          method: "POST",
+          body: JSON.stringify({ action: "expire_license", device: String(body.device).toUpperCase() }),
+        });
+        const data = await r.json();
+        return aj(data, r.ok ? 200 : 400);
       }
       if (sub === "licenses" && req.method === "POST") {
         let body;
-        try { body = await req.json(); } catch (_) { return json({ error: "bad_json" }, 400); }
-        if (!validDevice(body.device)) return json({ error: "invalid_device" }, 400);
+        try { body = await req.json(); } catch (_) { return aj({ error: "bad_json" }, 400); }
+        if (!validDevice(body.device)) return aj({ error: "invalid_device" }, 400);
         const days = Math.max(1, Math.min(3650, Number(body.days) || 1));
         const r = await stub.fetch("https://store/", {
           method: "POST",
@@ -344,17 +476,17 @@ export default {
           }),
         });
         const data = await r.json();
-        return json(data, r.ok ? 200 : 400);
+        return aj(data, r.ok ? 200 : 400);
       }
       if (sub === "license" && req.method === "GET") {
         const device = url.searchParams.get("device") || "";
-        if (!validDevice(device)) return json({ error: "invalid_device" }, 400);
+        if (!validDevice(device)) return aj({ error: "invalid_device" }, 400);
         const r = await stub.fetch("https://store/", {
           method: "POST",
           body: JSON.stringify({ action: "get_license", device }),
         });
         const data = await r.json();
-        if (!r.ok || !data.license) return json({ license: null }, 404);
+        if (!r.ok || !data.license) return aj({ license: null }, 404);
         const token = await signLicense(env, {
           d: data.license.device,
           e: data.license.exp,
@@ -362,9 +494,9 @@ export default {
           k: env.ASSET_KEY,
           i: Math.floor(data.license.issuedAt / 1000),
         });
-        return json({ license: token, exp: data.license.exp, plan: data.license.plan });
+        return aj({ license: token, exp: data.license.exp, plan: data.license.plan });
       }
-      return json({ error: "not_found" }, 404);
+      return aj({ error: "not_found" }, 404);
     }
 
     if (path === "/" || path === "/health") {
@@ -463,7 +595,7 @@ export class ChatRoom {
 
     if (data.t === "hi") {
       if (data.role === "admin") {
-        if (!this.env.ADMIN_TOKEN || data.token !== this.env.ADMIN_TOKEN) {
+        if (!this.env.ADMIN_TOKEN || !safeEqual(data.token, this.env.ADMIN_TOKEN)) {
           this.send(ws, { t: "error", error: "unauthorized" });
           try { ws.close(4003, "unauthorized"); } catch (_) {}
           return;
@@ -480,6 +612,10 @@ export class ChatRoom {
       const name = clean(data.name).slice(0, 60) || "Visitante";
       let conv = this.convs.get(id);
       if (!conv) {
+        if (this.convs.size >= 1500) {
+          this.send(ws, { t: "error", error: "chat_full" });
+          return;
+        }
         conv = { id, name, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
         this.convs.set(id, conv);
         await this.saveConv(conv);
@@ -512,6 +648,11 @@ export class ChatRoom {
       if (att.role === "visitor") {
         const conv = this.convs.get(att.id);
         if (!conv) return;
+        let win = Number(att.msgWin) || 0;
+        let cnt = Number(att.msgCount) || 0;
+        if (!win || ts - win > 10000) { win = ts; cnt = 0; }
+        if (cnt >= 25) return; // flood control: 25 mensagens por 10s
+        ws.serializeAttachment({ ...att, msgWin: win, msgCount: cnt + 1 });
         const msg = { from: "visitor", text, ts };
         conv.messages.push(msg);
         conv.updatedAt = ts;
@@ -557,11 +698,40 @@ export class StoreRoom {
     try { body = await req.json(); } catch (_) { return json({ error: "bad_request" }, 400); }
     const action = body.action;
 
+    if (action === "order_gate") {
+      const now = Date.now();
+      const hour = Math.floor(now / 3600000);
+      const ipKey = "rl:" + String(body.ip || "x").slice(0, 64) + ":" + hour;
+      const count = Number(await this.state.storage.get(ipKey)) || 0;
+      if (count >= 30) return json({ error: "rate_limited" }, 429);
+      const orders = await this.list("order:");
+      const pending = orders.filter(
+        (o) => o.device === body.device && o.status !== "paid" && now - o.createdAt < 30 * 60 * 1000
+      );
+      if (pending.length >= 3) return json({ error: "too_many_pending" }, 409);
+      await this.state.storage.put(ipKey, count + 1);
+      const lastClean = Number(await this.state.storage.get("rl_clean")) || 0;
+      if (now - lastClean > 6 * 3600 * 1000) {
+        const keys = await this.state.storage.list({ prefix: "rl:" });
+        for (const [k] of keys) {
+          if (!k.endsWith(":" + hour)) await this.state.storage.delete(k);
+        }
+        await this.state.storage.put("rl_clean", now);
+      }
+      return json({ ok: true });
+    }
+
     if (action === "create_order") {
       const order = body.order;
       if (!order || !order.id) return json({ error: "bad_order" }, 400);
       await this.state.storage.put("order:" + order.id, order);
       return json({ ok: true, order });
+    }
+
+    if (action === "list_licenses") {
+      const licenses = await this.list("license:");
+      licenses.sort((a, b) => b.exp - a.exp);
+      return json({ licenses });
     }
 
     if (action === "get_order") {
@@ -593,11 +763,19 @@ export class StoreRoom {
       order.status = "paid";
       order.paidAt = now;
       order.expiresAt = license.exp;
+      delete order.revokedAt;
+      delete order.revokedBy;
       if (body.mpPaymentId) order.mpPaymentId = body.mpPaymentId;
       if (body.manual) order.confirmedBy = "admin";
       await this.state.storage.put("order:" + order.id, order);
       await this.state.storage.put("license:" + order.device, license);
       return json({ ok: true, paid: true, order, license });
+    }
+
+    if (action === "pending_orders_device") {
+      const orders = await this.list("order:");
+      const pending = orders.filter((o) => o.device === body.device && o.status !== "paid");
+      return json({ orders: pending });
     }
 
     if (action === "delete_order") {
@@ -612,6 +790,24 @@ export class StoreRoom {
       const license = await this.state.storage.get("license:" + body.device);
       if (!license) return json({ error: "not_found" }, 404);
       return json({ license });
+    }
+
+    if (action === "expire_license") {
+      const key = "license:" + body.device;
+      const existing = await this.state.storage.get(key);
+      if (!existing) return json({ error: "not_found" }, 404);
+      await this.state.storage.delete(key);
+      const now = Date.now();
+      const orders = await this.list("order:");
+      for (const o of orders) {
+        const match = existing.orderId ? o.id === existing.orderId : o.device === body.device;
+        if (match && o.status === "paid" && !o.revokedAt) {
+          o.revokedAt = now;
+          o.revokedBy = "admin";
+          await this.state.storage.put("order:" + o.id, o);
+        }
+      }
+      return json({ ok: true, expired: body.device, orderId: existing.orderId || null });
     }
 
     if (action === "create_license") {

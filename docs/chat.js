@@ -23,7 +23,12 @@
 
   let convId = localStorage.getItem(KEY_ID);
   if (!convId || !/^[a-zA-Z0-9_-]{8,64}$/.test(convId)) {
-    convId = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    if (window.crypto && crypto.getRandomValues) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      convId = "v" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    } else {
+      convId = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
     localStorage.setItem(KEY_ID, convId);
   }
   let visitorName = localStorage.getItem(KEY_NAME) || "";
