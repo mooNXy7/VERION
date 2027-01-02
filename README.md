@@ -39,6 +39,8 @@ VERION/
    - Confere o SHA-256 do próprio certificado de assinatura (APK repackado não ativa).
    - `preloader_lamu.bin` e `DA_BR_lamu.bin` ficam cifrados no APK (AES-256-CBC) e só são decifrados com a chave `k` que vem dentro da licença válida.
    - Sem licença válida o app não abre a tela de operação; com licença expirada volta para a ativação.
+   - **Heartbeat**: com o app aberto, a cada 30 s ele consulta `/api/license`; se a licença for revogada ou expirada no servidor, corta a operação na hora, apaga os assets decifrados e volta para a ativação. Sem internet, segue pelo token assinado até o `exp`.
+   - **Início manual (v3.2)**: o app não dispara mais a remoção ao abrir, ao conectar USB ou após erro; só começa com o botão “Iniciar remoção de FRP”. O botão “Salvar log” foi removido (o log continua visível na tela e o motor Python é o mesmo).
 
 ### Rotas do Worker
 
@@ -53,8 +55,25 @@ VERION/
 | `/api/admin/orders` | GET | lista pedidos (Bearer `ADMIN_TOKEN`) |
 | `/api/admin/orders/:id/confirm` | POST | confirma Pix manual e libera |
 | `/api/admin/orders/:id` | DELETE | exclui pedido |
+| `/api/admin/licenses` | GET | lista licenças emitidas (ativas e expiradas) |
 | `/api/admin/licenses` | POST | gera licença manual (device + days) |
+| `/api/admin/licenses/expire` | POST | revoga a licença de um aparelho (cancela assinatura) |
 | `/api/admin/license?device=...` | GET | token de licença de um aparelho |
+
+## Painel administrativo (`/admin.html`)
+
+- **Conversas**: chat do site ao vivo, histórico salvo no `ChatRoom`, aviso sonoro e notificações.
+- **Pedidos**: busca e filtros (Todos / Pendentes / Pagos / Revogados), detalhes completos (cliente, código do aparelho, plano, valor, modo Pix, datas, licença), confirmar pagamento manual, copiar código do aparelho, excluir pedido e **cancelar assinatura / revogar licença**.
+- **Licenças**: lista de todas as licenças no servidor com dias restantes, detalhes, revogação em um clique e formulário de licença manual (device + dias).
+- Revogar apaga `license:<device>` no `StoreRoom`, marca os pedidos pagos do aparelho com `revokedAt` e o app bloqueia em até 30 s pelo heartbeat.
+
+### Segurança
+
+- Painel aceita só as origens permitidas (`ALLOWED_ORIGINS`, padrão `https://verion-assistencia-oficial.pages.dev` e `https://moonxy7.github.io`); token do admin comparado em tempo constante.
+- Webhook e polling do Mercado Pago só confirmam pagamento `approved`, método `pix`, `external_reference` igual ao pedido e **valor exato** do pedido (`mpPaymentMatches`).
+- `POST /api/orders` com limite de 30 pedidos/hora por IP e no máximo 3 pedidos pendentes por aparelho em 30 min.
+- Chat: id de conversa com 128 bits aleatórios, limite de 25 mensagens/10 s por visitante, máximo 1500 conversas, texto limitado a 2000 caracteres, tudo escapado no painel.
+- Site com CSP sem inline script (`script-src 'self'`), `object-src 'none'`, HSTS, `X-Frame-Options: DENY`, `no-store` no painel.
 
 ## Secrets e configuração
 
